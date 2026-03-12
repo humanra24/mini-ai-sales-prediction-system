@@ -10,9 +10,32 @@ function Dashboard() {
   const [diskon, setDiskon] = useState("");
   const [prediction, setPrediction] = useState(null);
   const [error, setError] = useState(null);
+  const [loadingSales, setLoadingSales] = useState(true);
 
   useEffect(() => {
-    axios.get("http://localhost:8000/sales").then((res) => setSales(res.data));
+    const fetchSales = async () => {
+      setLoadingSales(true);
+      try {
+        const res = await axios.get("http://localhost:8000/sales");
+        setSales(res.data);
+        setError(null);
+      } catch (err) {
+        if (err.response) {
+          // Server error (404, 500)
+          setError(`Server error: ${err.response.data.detail}`);
+        } else if (err.request) {
+          // Network error
+          setError("Network error: Tidak dapat terhubung ke server");
+        } else {
+          setError(`Error: ${err.message}`);
+        }
+        setSales([]); // kosongkan data jika error
+      } finally {
+        setLoadingSales(false);
+      }
+    };
+
+    fetchSales();
   }, []);
 
   const handlePredict = async () => {
