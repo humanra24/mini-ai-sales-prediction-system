@@ -5,46 +5,98 @@ function Dashboard() {
   const [sales, setSales] = useState([]);
   const [result, setResult] = useState("");
 
-  const [jumlahPenjualan, setJumlah] = useState("");
+  const [jumlahPenjualan, setJumlahPenjualan] = useState("");
   const [harga, setHarga] = useState("");
   const [diskon, setDiskon] = useState("");
+  const [prediction, setPrediction] = useState(null);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     axios.get("http://localhost:8000/sales").then((res) => setSales(res.data));
   }, []);
 
   const handlePredict = async () => {
-    const res = await axios.post("http://localhost:8000/predict", {
-      jumlah_penjualan: parseInt(jumlahPenjualan),
-      harga: parseFloat(harga),
-      diskon: parseFloat(diskon),
-    });
+    // Reset error
+    setError(null);
 
-    setResult(res.data.prediction);
+    // Validasi input
+    if (jumlahPenjualan === "" || harga === "" || diskon === "") {
+      setError("Semua field harus diisi!");
+      return;
+    }
+
+    if (isNaN(jumlahPenjualan) || isNaN(harga) || isNaN(diskon)) {
+      setError("Semua field harus berupa angka!");
+      return;
+    }
+
+    try {
+      const response = await axios.post("http://localhost:8000/predict", {
+        jumlah_penjualan: Number(jumlahPenjualan),
+        harga: Number(harga),
+        diskon: Number(diskon),
+      });
+      setPrediction(response.data.prediction);
+    } catch (err) {
+      if (err.response) {
+        // Error dari server
+        setError(`Server error: ${err.response.data.detail}`);
+      } else {
+        setError("Terjadi kesalahan pada request");
+      }
+    }
   };
 
   return (
     <div>
-      <h2>Predict Product</h2>
+      <div>
+        <h2>Form Prediksi Penjualan</h2>
 
-      <input
-        placeholder="jumlah penjualan"
-        onChange={(e) => setJumlah(e.target.value)}
-      />
+        <div style={{ marginBottom: "10px" }}>
+          <label htmlFor="jumlahPenjualan">Jumlah Penjualan:</label>
+          <br />
+          <input
+            id="jumlahPenjualan"
+            type="text"
+            placeholder="Masukkan jumlah penjualan"
+            value={jumlahPenjualan}
+            onChange={(e) => setJumlahPenjualan(e.target.value)}
+          />
+        </div>
 
-      <br />
+        <div style={{ marginBottom: "10px" }}>
+          <label htmlFor="harga">Harga:</label>
+          <br />
+          <input
+            id="harga"
+            type="text"
+            placeholder="Masukkan harga"
+            value={harga}
+            onChange={(e) => setHarga(e.target.value)}
+          />
+        </div>
 
-      <input placeholder="harga" onChange={(e) => setHarga(e.target.value)} />
+        <div style={{ marginBottom: "10px" }}>
+          <label htmlFor="diskon">Diskon:</label>
+          <br />
+          <input
+            id="diskon"
+            type="text"
+            placeholder="Masukkan diskon"
+            value={diskon}
+            onChange={(e) => setDiskon(e.target.value)}
+          />
+        </div>
 
-      <br />
+        <button onClick={handlePredict}>Prediksi</button>
 
-      <input placeholder="diskon" onChange={(e) => setDiskon(e.target.value)} />
-
-      <br />
-
-      <button onClick={handlePredict}>Predict</button>
-
-      <h3>Result: {result}</h3>
+        {error && <p style={{ color: "red", marginTop: "10px" }}>{error}</p>}
+        {prediction && (
+          <p style={{ marginTop: "10px", fontWeight: "bold" }}>
+            Prediksi: {prediction}
+          </p>
+        )}
+      </div>
 
       <h2>Sales Data</h2>
 

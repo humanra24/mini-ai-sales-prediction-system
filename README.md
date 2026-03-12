@@ -237,12 +237,12 @@ http://localhost:8000
 
 ## 3. Train Machine Learning Model
 
-    cd ../ml
+    cd ml
     python train_model.py
 
 ## 4. Setup Frontend
 
-    cd ../frontend/react-app
+    cd frontend/react-app
     npm install
     npm start
 
