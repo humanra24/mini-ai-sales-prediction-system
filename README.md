@@ -222,7 +222,7 @@ http://localhost:8000/redoc
 
 ## 1. Clone Repository
 
-    git clone <repository-url>
+    git clone https://github.com/humanra24/mini-ai-sales-prediction-system.git
     cd mini-ai-sales-system
 
 ## 2. Setup Backend
